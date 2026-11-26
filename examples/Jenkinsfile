@@ -1,0 +1,35 @@
+// Minimal use of the library from a project Jenkinsfile.
+@Library('shared-library') _
+
+pipeline {
+    agent any
+    options { timestamps() }
+    stages {
+        stage('Build') {
+            steps {
+                script {
+                    def jdk = configHelper.getJdk(this)
+                    withMaven(jdk: jdk, maven: configHelper.getMaven(this),
+                              globalMavenSettingsFilePath: mavenGlobalSettings(this)) {
+                        sh 'mvn -B -ntp verify'
+                    }
+                }
+            }
+        }
+        stage('Deploy to the shared stand') {
+            steps {
+                script {
+                    // One deployment at a time, with or without the Lockable Resources plugin.
+                    ciLock.withLock(this, [resource: 'shared-stand-a']) {
+                        sh './deploy.sh shared-stand-a'
+                    }
+                }
+            }
+        }
+    }
+    post {
+        failure {
+            script { mrFailureReporter.report(this) }
+        }
+    }
+}

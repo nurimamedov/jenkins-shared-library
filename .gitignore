@@ -1,0 +1,4 @@
+test/build/
+test/.gradle/
+.idea/
+*.iml
