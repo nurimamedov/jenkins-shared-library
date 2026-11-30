@@ -12,4 +12,22 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - run: ./gradlew test --no-daemon --console=plain
+      - name: Run Spock tests
+        shell: bash
+        run: |
+          rate_limit='https://repo[.]maven[.]apache[.]org/maven2/[^[:cntrl:]]*status code 429'
+          for attempt in 1 2 3; do
+            if output=$(./gradlew test --no-daemon --console=plain 2>&1); then
+              printf '%s\n' "$output"
+              exit 0
+            else
+              status=$?
+            fi
+            printf '%s\n' "$output"
+            if [[ "$attempt" -eq 3 ]] || ! [[ "$output" =~ $rate_limit ]]; then
+              exit "$status"
+            fi
+            delay=$((15 * attempt))
+            echo "Maven Central rate limited dependency resolution. Retrying in ${delay}s."
+            sleep "$delay"
+          done
