@@ -1,10 +1,10 @@
 # jenkins-shared-library
 
-A Jenkins shared library extracted from the CI of two telecom BSS products: 30+ pipelines, one DevOps engineer, a 40-person team. Product names, hosts and credentials are replaced with neutral ones (`alpha`, `beta`, `example.com`); the logic and its tests are as they ran in production.
+A Jenkins shared library from CI work on two telecom products. I maintained more than 30 pipelines as the only DevOps engineer on a 40-person team. The code and tests are from that work. Product names, hosts and credential references use placeholders such as `alpha`, `beta` and `example.com`.
 
 A smaller standalone example with dependency waves, status-based retries and readiness probes is [jenkins-pipeline-toolkit](https://github.com/nurimamedov/jenkins-pipeline-toolkit).
 
-## What is inside
+## Library helpers
 
 | Helper | What it does |
 | --- | --- |
